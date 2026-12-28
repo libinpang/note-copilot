@@ -1,4 +1,4 @@
-import { requestUrl } from "obsidian";
+import { Platform, requestUrl } from "obsidian";
 import {
   CodexAuthState,
   CodexAuthResult,
@@ -8,7 +8,14 @@ import {
 const CODEX_REFRESH_TOKEN_URL = "https://auth.openai.com/oauth/token";
 const CODEX_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann";
 
+function assertDesktop() {
+  if (!Platform.isDesktop) {
+    throw new Error("Codex Auth is only supported on desktop (requires local ~/.codex/auth.json).");
+  }
+}
+
 export async function resolveCodexAuthState(): Promise<CodexAuthResult> {
+  assertDesktop();
   const authPath = resolveCodexAuthPath();
   const auth = await loadCodexAuthJson(authPath);
   const accessToken = (auth?.tokens?.access_token || "").trim() || "";
@@ -32,6 +39,7 @@ export async function resolveCodexAuthState(): Promise<CodexAuthResult> {
 }
 
 export async function testCodexAuthState(): Promise<CodexTestResult> {
+  assertDesktop();
   const authPath = resolveCodexAuthPath();
   const auth = await loadCodexAuthJson(authPath);
   const accessToken = (auth?.tokens?.access_token || "").trim() || "";

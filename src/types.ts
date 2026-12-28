@@ -1,21 +1,52 @@
-import { TFile } from "obsidian";
-
 export interface Message {
   role: "user" | "assistant" | "system";
   content: string;
+  thinking?: string;
+  model?: string;
+  timestamp?: number;
 }
 
 export interface Attachment {
   name: string;
   mimeType: string;
   data: string;
+  kind?: "pdf" | "image";
 }
 
 export interface ModelConfig {
+  providerId?: string;
+  favorite?: boolean;
+  capabilities?: string[];
+  keyFrom?: string;
+  unavailable?: boolean;
   name: string;
   apiUrl: string;
   apiKey: string;
   authMode: "api_key" | "codex_auth";
+  maxTokens?: number;
+  temperature?: number;
+}
+
+export interface ProviderConfig {
+  id: string;
+  name: string;
+  apiUrl: string;
+  apiKey: string;
+  authMode: "api_key" | "codex_auth";
+  collapsed?: boolean;
+}
+
+export interface Persona {
+  id: string;
+  name: string;
+  systemPrompt: string;
+  model?: string;
+}
+
+export interface EditTask {
+  id: string;
+  label: string;
+  prompt: string;
 }
 
 export interface Shortcut {
@@ -24,9 +55,43 @@ export interface Shortcut {
 }
 
 export interface ChatSession {
+  id?: string;
+  favorite?: boolean;
   timestamp: number;
   messages: Message[];
   attached: string[];
+  personaId?: string;
+}
+
+export interface HistoryIndexEntry {
+  path: string;
+  hash: string;
+  sessionCount: number;
+  lastTimestamp: number;
+  preview: string;
+}
+
+export interface StreamUpdate {
+  text: string;
+  thinking?: string;
+  status?: string;
+}
+
+export interface LlmResult {
+  text: string;
+  thinking?: string;
+}
+
+export interface ToolCall {
+  id: string;
+  name: string;
+  arguments: Record<string, unknown>;
+}
+
+export interface ToolDefinition {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
 }
 
 export interface CodexAuthState {
@@ -65,6 +130,8 @@ export interface CodexRequestParams {
   model: string;
   messages: Message[];
   token: string;
+  attachments?: Attachment[];
+  reasoningEffort?: "" | "low" | "medium" | "high";
 }
 
 export interface CodexRequestResponse {
@@ -72,32 +139,12 @@ export interface CodexRequestResponse {
   text: string;
 }
 
-export interface CodexPayload {
-  model: string;
-  input: { type: string; role: string; content: string }[];
-  instructions?: string;
-  store: boolean;
-  stream: boolean;
-}
-
 export interface ModelPreset {
   provider: string;
-  name: string;
   apiUrl: string;
   authMode: "api_key" | "codex_auth";
 }
 
-export interface GoogleGeminiMessage {
-  role: string;
-  parts: { text?: string; inlineData?: { mimeType: string; data: string } }[];
-}
-
-export interface AnthropicContent {
-  type: string;
-  source?: {
-    type: string;
-    media_type: string;
-    data: string;
-  };
-  text?: string;
-}
+export type PdfContextMode = "auto" | "native" | "text";
+export type EmbeddingProvider = "ollama" | "api";
+export type ReasoningEffort = "" | "low" | "medium" | "high";
